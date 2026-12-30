@@ -1,0 +1,16 @@
+# Local data, caches, and exports
+catalog_cache.json
+config.json
+tags.json
+exports/
+__pycache__/
+*.pyc
+*.log
+*.bak
+.env
+
+# Local Windows launcher & tunnel credentials
+cloudflared-sound.yml
+Start Sound Garden.bat
+Share via Cloudflare Tunnel.bat
+share_tunnel.ps1

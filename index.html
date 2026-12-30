@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Harbor Heat '86 — Sound Garden</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Sound Garden</h1>
+        <p class="subtitle">Harbor Heat '86 · Local Offline Library &amp; Forge</p>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="garden">Garden</button>
+      <button class="tab" data-tab="library">Library</button>
+      <button class="tab" data-tab="forge">Forge <span id="forge-count" class="pill">0</span></button>
+    </nav>
+
+    <div class="topbar-actions">
+      <input id="global-search" type="search" placeholder="Search sounds, packs, tags..." />
+      <select id="theme-select" title="Theme">
+        <option value="night">Night</option>
+        <option value="ultra-dark">Ultra Dark</option>
+        <option value="paper">Paper</option>
+        <option value="amber">Amber</option>
+        <option value="green">Green</option>
+        <option value="studio">Studio</option>
+        <option value="pastel-pink">Pastel Pink</option>
+      </select>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <main class="main-pane">
+      <!-- GARDEN VIEW -->
+      <section id="view-garden" class="view active">
+        <div class="section-head">
+          <div>
+            <h2>Your Tag Garden</h2>
+            <p class="muted">Click a glowing node to expand its packs, or click again to browse sounds.</p>
+          </div>
+          <div class="btn-row">
+            <button id="garden-mode-buckets" class="btn small active">Buckets Tree</button>
+            <button id="garden-mode-tags" class="btn small">Tag Canopy</button>
+            <button id="garden-mode-list" class="btn small">Plain List</button>
+            <button id="garden-overview-btn" class="btn small" title="Reset camera & fold clusters">Overview</button>
+            <button id="garden-random-btn" class="btn small accent"><span class="dice-icon">🎲</span> Surprise Me</button>
+          </div>
+        </div>
+
+        <div id="garden-tree-wrap" class="tree-card">
+          <div id="garden-hover-bar" class="garden-hover-bar">Click a bucket to expand packs · Drag to pan · Scroll to zoom</div>
+          <canvas id="garden-canvas" width="1100" height="480"></canvas>
+          <div id="garden-tag-cloud" class="tag-cloud hidden"></div>
+          <div id="garden-plain-list" class="garden-plain-list hidden"></div>
+        </div>
+
+        <div id="garden-drawer" class="drawer hidden">
+          <div class="drawer-head">
+            <div>
+              <h3 id="garden-drawer-title">Branch</h3>
+              <span id="garden-drawer-meta" class="muted"></span>
+            </div>
+            <button id="garden-drawer-close" class="btn small">Close</button>
+          </div>
+          <div id="garden-drawer-list" class="sound-list"></div>
+        </div>
+      </section>
+
+      <!-- LIBRARY VIEW -->
+      <section id="view-library" class="view">
+        <div class="section-head">
+          <div>
+            <h2>Sound Library</h2>
+            <p id="library-stats" class="muted">Loading...</p>
+          </div>
+          <div class="btn-row">
+            <select id="filter-bucket"><option value="">All buckets</option></select>
+            <select id="filter-ext">
+              <option value="">All formats</option>
+              <option value="wav">WAV</option>
+              <option value="ogg">OGG</option>
+              <option value="mp3">MP3</option>
+              <option value="flac">FLAC</option>
+            </select>
+            <button id="btn-manage-folders" class="btn small">Folders</button>
+            <button id="btn-rescan" class="btn small">Rescan</button>
+          </div>
+        </div>
+
+        <div id="folders-panel" class="panel hidden">
+          <h4>Linked Local Folders</h4>
+          <ul id="folders-list" class="folder-list"></ul>
+          <div class="inline-form">
+            <input id="new-folder-input" type="text" placeholder="C:\path\to\sound\folder" />
+            <button id="btn-add-folder" class="btn small accent">Add Folder</button>
+          </div>
+        </div>
+
+        <div id="library-list" class="sound-list"></div>
+        <div class="pager">
+          <button id="lib-load-more" class="btn small">Load more</button>
+        </div>
+      </section>
+
+      <!-- FORGE VIEW -->
+      <section id="view-forge" class="view">
+        <div class="section-head">
+          <div>
+            <h2>Forge Workshop</h2>
+            <p class="muted">Layer up to 6 lanes, slice with Knife, brew Potions, or synthesize a Robot Voice.</p>
+          </div>
+          <div class="btn-row">
+            <button id="forge-tab-mixer" class="btn small active">Mixer Lanes</button>
+            <button id="forge-tab-voice" class="btn small">Robot Voice</button>
+          </div>
+        </div>
+
+        <div id="forge-mixer-panel">
+          <div class="forge-toolbar">
+            <div class="btn-row">
+              <button id="forge-play" class="btn small accent">Play Mix</button>
+              <button id="forge-stop" class="btn small">Stop</button>
+              <button id="forge-knife-btn" class="btn small" title="Slice clip on click (S)">✂ Knife (S)</button>
+              <button id="forge-undo-btn" class="btn small" title="Undo (Ctrl+Z)" disabled>↶</button>
+              <button id="forge-redo-btn" class="btn small" title="Redo (Ctrl+Y)" disabled>↷</button>
+              <label class="check forge-snap-label"><input id="forge-autosnap" type="checkbox" checked /> AUTO SNAP</label>
+              <button id="forge-clear" class="btn small">Clear</button>
+            </div>
+            <div class="btn-row">
+              <button id="forge-export" class="btn small primary">🔨 FORGE! Export WAV</button>
+              <button id="forge-variations" class="btn small">5 Variations</button>
+            </div>
+          </div>
+
+          <div class="forge-timeline-shell">
+            <div class="forge-ruler-row">
+              <div class="forge-lane-header-spacer">
+                <span class="mono tiny-text" id="forge-time-readout">0.00s</span>
+              </div>
+              <canvas id="forge-ruler-canvas" width="900" height="28"></canvas>
+            </div>
+            <div class="forge-lanes-row">
+              <div id="forge-lane-headers" class="forge-lane-headers"></div>
+              <div id="forge-timeline-wrap" class="forge-timeline-wrap">
+                <canvas id="forge-timeline-canvas" width="900" height="396"></canvas>
+              </div>
+            </div>
+            <div id="clip-fx-popover" class="clip-fx-popover hidden" role="dialog" aria-label="Clip Potion Mix"></div>
+          </div>
+
+          <div id="forge-clip-bar" class="forge-clip-bar hidden">
+            <div class="clip-bar-info">
+              <strong id="clip-bar-name">Clip</strong>
+              <span id="clip-bar-meta" class="mono tiny-text"></span>
+            </div>
+            <div class="clip-bar-controls">
+              <label>Vol <input id="clip-vol" type="range" min="0" max="1.5" step="0.01" value="0.85" /> <span id="clip-vol-val" class="mono">85%</span></label>
+              <label>Pan <input id="clip-pan" type="range" min="-1" max="1" step="0.05" value="0" /> <span id="clip-pan-val" class="mono">C</span></label>
+              <label>Pitch <input id="clip-pitch" type="range" min="0.4" max="2.0" step="0.01" value="1" /> <span id="clip-pitch-val" class="mono">1.00×</span></label>
+              <button id="clip-reverse-btn" class="btn tiny" title="Reverse clip (R)">⇄ Rev (R)</button>
+              <button id="clip-fx-btn" class="btn tiny" title="Open Potion Mix Popover">⚗ Mix</button>
+              <button id="clip-render-btn" class="btn tiny" title="Bounce clip with edits & FX into AudioBuffer">Bounce</button>
+              <button id="clip-delete-btn" class="btn tiny" title="Delete clip (Del)">Del</button>
+            </div>
+          </div>
+
+          <p class="muted tiny-text forge-hint">Drag clips across lanes · Drag edges to trim (Shift+edge tape-stretch) · Top corners for fades · Drag a Potion flask onto a clip to pour · Scroll=Vol · Alt+Scroll=Pitch · S=Knife · R=Reverse · Del=Remove</p>
+          <p id="forge-status" class="muted status-line"></p>
+        </div>
+
+        <div id="forge-voice-panel" class="panel voice-panel hidden">
+          <h4>Robot Voice Synthesizer</h4>
+          <p class="muted tiny-text">Offline formant &amp; ring-mod robot speech generator. Runs directly through active Potions.</p>
+          <div class="voice-field">
+            <label for="voice-text">Phrase</label>
+            <input id="voice-text" type="text" value="HARBOR HEAT EIGHTY SIX" maxlength="120" />
+          </div>
+          <div class="voice-sliders">
+            <label>Pitch <input id="voice-pitch" type="range" min="70" max="280" step="2" value="132" /> <span id="voice-pitch-val" class="mono">132 Hz</span></label>
+            <label>Robot Mod <input id="voice-mod" type="range" min="0" max="140" step="2" value="58" /> <span id="voice-mod-val" class="mono">58 Hz</span></label>
+            <label>Speed <input id="voice-speed" type="range" min="0.55" max="1.75" step="0.05" value="1.00" /> <span id="voice-speed-val" class="mono">1.00×</span></label>
+          </div>
+          <div class="btn-row">
+            <button id="voice-preview" class="btn small accent">Preview</button>
+            <button id="voice-to-forge" class="btn small">+ Add to Forge</button>
+            <button id="voice-export" class="btn small primary">Save WAV</button>
+          </div>
+          <p id="voice-status" class="muted status-line"></p>
+        </div>
+      </section>
+    </main>
+
+    <!-- POTIONS SHELF -->
+    <aside class="potions-pane">
+      <div class="potions-head">
+        <h3>Potions</h3>
+        <div class="btn-row">
+          <button id="potion-test" class="btn tiny accent" title="Audition with active Potions">Test</button>
+          <button id="potion-random" class="btn tiny" title="Roll the dice">Roll</button>
+          <button id="potion-reset" class="btn tiny" title="Reset all">Reset</button>
+        </div>
+      </div>
+
+      <div class="cauldron-bar">
+        <div id="cauldron-orb" class="cauldron-orb"></div>
+        <div class="cauldron-info">
+          <div class="cauldron-title">Cauldron Mix</div>
+          <div id="cauldron-label" class="muted tiny-text">Pure / Dry</div>
+        </div>
+      </div>
+
+      <p class="muted tiny-text">Hold <strong>Pour</strong> (or the flask) to brew stronger. Double-click a flask to empty it.</p>
+
+      <div id="potions-shelf" class="potions-shelf"></div>
+
+      <div class="presets-box">
+        <h4>Saved Mixes</h4>
+        <div class="inline-form">
+          <input id="preset-name" type="text" placeholder="Mix name..." />
+          <button id="preset-save" class="btn tiny accent">Save</button>
+        </div>
+        <div id="presets-list" class="presets-list"></div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTTOM WAVEFORM / TRIM DOCK -->
+  <footer class="dock">
+    <div class="dock-info">
+      <div class="dock-title" id="dock-title">Select a sound to preview &amp; trim</div>
+      <div class="dock-sub">
+        <span id="dock-meta" class="muted"></span>
+        <div id="dock-tags" class="tag-row"></div>
+        <div id="dock-tag-add" class="inline-form hidden">
+          <input id="dock-tag-input" type="text" placeholder="+ add tag" />
+          <button id="dock-tag-btn" class="btn tiny">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dock-wave-wrap">
+      <canvas id="waveform-canvas" width="900" height="84"></canvas>
+      <div id="trim-readout" class="trim-readout">0.00s – 0.00s</div>
+      <div class="dock-trim-tools">
+        <label class="check"><input id="dock-autosnap" type="checkbox" checked /> Auto-snap</label>
+        <label class="fade-ctrl">Fade In <input id="dock-fade-in" type="range" min="0" max="1" step="0.02" value="0" /></label>
+        <label class="fade-ctrl">Fade Out <input id="dock-fade-out" type="range" min="0" max="1" step="0.02" value="0" /></label>
+        <span class="shortcut-hint">Space play · ↑↓ browse · L loop · F forge</span>
+      </div>
+    </div>
+
+    <div class="dock-controls">
+      <button id="dock-play" class="btn small accent">Play</button>
+      <button id="dock-stop" class="btn small">Stop</button>
+      <label class="check"><input id="dock-loop" type="checkbox" /> Loop</label>
+      <button id="dock-send-forge" class="btn small">+ Forge</button>
+      <button id="dock-export-trim" class="btn small primary">Save WAV</button>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

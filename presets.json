@@ -1,0 +1,52 @@
+[
+  {
+    "name": "80s VHS Tape",
+    "potions": {
+      "tape": 0.22,
+      "reverb": 0.15,
+      "grit": 0.28,
+      "muffle": 0.35,
+      "echo": 0.12
+    }
+  },
+  {
+    "name": "Harbor Foghorn Hall",
+    "potions": {
+      "tape": 0.35,
+      "reverb": 0.78,
+      "grit": 0.1,
+      "muffle": 0.2,
+      "echo": 0.3
+    }
+  },
+  {
+    "name": "Walkie-Talkie Grit",
+    "potions": {
+      "tape": 0.05,
+      "reverb": 0.05,
+      "grit": 0.72,
+      "muffle": 0.58,
+      "echo": 0.0
+    }
+  },
+  {
+    "name": "Underwater Dock",
+    "potions": {
+      "tape": 0.4,
+      "reverb": 0.45,
+      "grit": 0.0,
+      "muffle": 0.85,
+      "echo": 0.2
+    }
+  },
+  {
+    "name": "Back-Alley Slapback",
+    "potions": {
+      "tape": 0.0,
+      "reverb": 0.3,
+      "grit": 0.15,
+      "muffle": 0.1,
+      "echo": 0.65
+    }
+  }
+]
